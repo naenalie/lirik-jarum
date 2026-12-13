@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lirik Jarum: kamera membaca jarum tensimeter manual</title>
 <meta name="description" content="Kamera ponsel membaca getaran jarum tensimeter manual, lalu jaringan saraf kecil memperkirakan sistolik dan diastolik. Berjalan penuh di peramban.">
-<link rel="stylesheet" href="style.css?v=1">
+<link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
 <header class="top">
@@ -57,16 +57,17 @@
   <section class="results" id="results" hidden>
     <h2>Hasil</h2>
     <table class="nums">
-      <thead><tr><th></th><th>Sistolik</th><th>Diastolik</th><th>MAP</th><th>Nadi</th></tr></thead>
+      <thead><tr><th></th><th>Sistolik</th><th>Diastolik</th><th>Puncak amplop</th><th>Nadi</th></tr></thead>
       <tbody>
         <tr class="ai"><th>Jaringan saraf</th><td id="nnS">-</td><td id="nnD">-</td><td id="rMap">-</td><td id="rHr">-</td></tr>
         <tr><th>Rasio tetap</th><td id="raS">-</td><td id="raD">-</td><td></td><td></td></tr>
         <tr id="truthRow" hidden><th>Pasien simulasi (nilai benar)</th><td id="trS">-</td><td id="trD">-</td><td id="trM">-</td><td id="trH">-</td></tr>
       </tbody>
     </table>
+    <p class="caption">Kolom puncak amplop: untuk pasien simulasi, nilai benarnya adalah MAP sebenarnya. Pada arteri yang kaku, puncak amplop bisa beberapa mmHg di atas MAP. Tensimeter digital juga mengalami ini, dan itu salah satu alasan rasio tetap meleset.</p>
     <p id="rateMsg" class="note"></p>
     <canvas id="envelope" width="640" height="240" aria-label="Amplop getaran terhadap tekanan manset"></canvas>
-    <p class="caption">Setiap titik adalah satu denyut: tinggi getaran jarum pada tekanan manset itu. Puncaknya adalah MAP. Garis tegak menandai perkiraan jaringan saraf.</p>
+    <p class="caption">Setiap titik adalah satu denyut: tinggi getaran jarum pada tekanan manset itu. Puncaknya dekat dengan MAP. Garis tegak menandai perkiraan jaringan saraf.</p>
 
     <form id="cmp" class="cmp">
       <p class="label">Bandingkan dengan yang kamu dengar lewat stetoskop</p>
@@ -81,7 +82,7 @@
     <h2>Cara kerjanya</h2>
     <ol>
       <li><b>Membaca jarum.</b> Dari titik tengah dial, program menyapu ratusan garis lurus. Jarum gelap di sepanjang garis, sedangkan angka dan strip skala hanya gelap di sebagian. Garis yang paling gelap secara konsisten adalah jarum, posisinya dihaluskan sampai sepersekian derajat.</li>
-      <li><b>Memisahkan getaran.</b> Turunnya tekanan manset diikuti garis lurus lokal. Sisanya adalah getaran kecil tiap denyut, sekitar 1 sampai 4 mmHg. Tinggi getaran di setiap tekanan membentuk amplop. Puncak amplop adalah tekanan arteri rata-rata (MAP).</li>
+      <li><b>Memisahkan getaran.</b> Turunnya tekanan manset diikuti garis lurus lokal. Sisanya adalah getaran kecil tiap denyut, sekitar 1 sampai 4 mmHg. Tinggi getaran di setiap tekanan membentuk amplop. Puncak amplop dekat dengan tekanan arteri rata-rata (MAP).</li>
       <li><b>Jaringan saraf.</b> Tensimeter digital biasa memakai rasio tetap pada amplop. Bentuk amplop berubah kalau arteri kaku, sehingga rasio tetap bisa meleset. Jaringan saraf kecil (28 masukan, 24 dan 12 neuron) belajar bentuk amplop dari ribuan pasien simulasi dengan kekakuan arteri berbeda.</li>
     </ol>
     <div class="evalbox">
@@ -130,6 +131,6 @@
     <span>naenalie</span>
   </a>
 </footer>
-<script type="module" src="src/app.js?v=1"></script>
+<script type="module" src="src/app.js?v=2"></script>
 </body>
 </html>

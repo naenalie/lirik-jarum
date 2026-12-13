@@ -43,7 +43,7 @@ I found nothing that uses a camera on an ordinary manual gauge to recover the os
 ### Contribution
 
 1. **Needle reader** robust to printed numbers and ticks: radial ray scan from the calibrated pivot, scored by the mean of each ray's least-dark samples (a needle is dark along the whole ray, numerals only on part of it), sub-step parabolic peak, confidence as a robust z-score, and tracking.
-2. **Camera oscillometry**: separating the beat wiggle from the deflation ramp with a local linear trend, autocorrelation-guided beat detection (so needle ringing is not counted as beats), kernel-smoothed envelope over cuff pressure, MAP at its peak.
+2. **Camera oscillometry**: separating the beat wiggle from the deflation ramp with a local linear trend, autocorrelation-guided beat detection (so needle ringing is not counted as beats), kernel-smoothed envelope over cuff pressure, MAP near its peak (the peak drifts above true MAP for stiff arteries, which is also why a fixed ratio misses).
 3. **Learned envelope reader**: an MLP (28 inputs: 25 normalised envelope samples around MAP + MAP, heart rate, deflation rate; tanh 24 and 12; 2 outputs) trained on simulated patients whose artery stiffness changes the envelope shape, compared with the best fixed-ratio rule fitted on the same data. The network can be retrained in the visitor's browser.
 4. **Practice feedback**: deflation rate per second and per beat against the 2 to 3 mmHg/s guideline, comparison with the stethoscope reading, and a note on rounding to 0 or 5.
 
@@ -64,7 +64,7 @@ I found nothing that uses a camera on an ordinary manual gauge to recover the os
 | Neural network | 2.45 mmHg | 1.09 mmHg | 89.6% |
 | Best fixed ratio (0.50 / 0.60) | 5.82 mmHg | 2.33 mmHg | 48.4% |
 
-Needle reader on rendered frames (noise σ 7-9, sub-pixel shake, calibration taps 1-2 px off): see `test/eval-video.mjs`, which runs the whole chain from pixels.
+Whole chain from pixels (`test/eval-video.mjs`: 20 simulated patients, 27,823 rendered frames with sensor noise σ 9, sub-pixel shake, calibration taps 1 to 2 px off): needle reading error −1.06 ± 0.42 mmHg (the constant part comes from the off-centre taps and cancels out in the oscillations); neural network systolic MAE 1.76 mmHg, diastolic MAE 1.07 mmHg.
 
 These numbers say the method is consistent with its own physiological model. They say nothing yet about real patients. The next step would be paired recordings: a phone on the gauge and a validated automatic monitor (or two trained observers) on the same arm, following the AAMI/ESH/ISO 81060-2 protocol.
 
