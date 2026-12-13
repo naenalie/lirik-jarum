@@ -1,0 +1,13 @@
+{
+  "name": "lirik-jarum",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Camera reads a manual sphygmomanometer needle; oscillometric envelope + neural net estimate blood pressure. Runs in the browser.",
+  "scripts": {
+    "test": "node --test test/unit.test.mjs",
+    "train": "node test/train.mjs 5000 200",
+    "eval:video": "node test/eval-video.mjs 20"
+  },
+  "license": "MIT"
+}

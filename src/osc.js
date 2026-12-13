@@ -87,6 +87,8 @@ export function analyse(t, p, opts = {}) {
   for (let j = 1; j < beats.length; j++) ibi.push(beats[j].t - beats[j - 1].t);
   ibi.sort((a, b) => a - b);
   const hr = 60 / ibi[Math.floor(ibi.length / 2)];
+  // no clear pulse (flat trace, cuff not on an arm, or only noise): refuse rather than guess
+  if (!(amax >= 0.12) || !(hr >= 30 && hr <= 200)) return { ok: false, reason: 'Getaran denyut tidak terlihat jelas. Pastikan manset terpasang di lengan dan ponsel diam.' };
   // deflation rate over the useful range
   const k0 = 0, k1 = T.length - 1;
   const rate = (trend[k0] - trend[k1]) / (T[k1] - T[k0]);

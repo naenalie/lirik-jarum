@@ -1,10 +1,10 @@
-import { makeRng } from './rng.js?v=1';
-import { randomPatient, simulateDeflation } from './sim.js?v=1';
-import { renderDial, renderFrame, angleFor } from './gauge.js?v=1';
-import { makeCalibration, readNeedle } from './vision.js?v=1';
-import { analyse, ratioMethod } from './osc.js?v=1';
-import { fromJSON, predictBP, createNet, train, toJSON } from './nn.js?v=1';
-import { makeExamples, fitRatios, ratioQuick } from './dataset.js?v=1';
+import { makeRng } from './rng.js?v=2';
+import { randomPatient, simulateDeflation } from './sim.js?v=2';
+import { renderDial, renderFrame, angleFor } from './gauge.js?v=2';
+import { makeCalibration, readNeedle } from './vision.js?v=2';
+import { analyse, ratioMethod } from './osc.js?v=2';
+import { fromJSON, predictBP, createNet, train, toJSON } from './nn.js?v=2';
+import { makeExamples, fitRatios, ratioQuick } from './dataset.js?v=2';
 
 const $ = (id) => document.getElementById(id);
 const view = $('view'), vctx = view.getContext('2d', { willReadFrequently: true });
@@ -13,7 +13,7 @@ const nf = (v, d = 0) => (v == null || !isFinite(v) ? '-' : v.toLocaleString('id
 const INK = '#1d1b18', MUTED = '#6b655c', ACC = '#b8322a', LINE = 'rgba(29,27,24,0.16)';
 
 let model = null, net = null;
-fetch('model/net.json?v=1').then((r) => r.json()).then((m) => { model = m; net = fromJSON(m.net); showEval(m.eval); });
+fetch('model/net.json?v=2').then((r) => r.json()).then((m) => { model = m; net = fromJSON(m.net); showEval(m.eval); });
 
 let mode = null;           // 'demo' | 'cam' | 'video'
 let run = null;            // current recording

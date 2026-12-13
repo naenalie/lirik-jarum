@@ -1,5 +1,7 @@
 # Lirik Jarum
 
+[![tests](https://github.com/naenalie/lirik-jarum/actions/workflows/ci.yml/badge.svg)](https://github.com/naenalie/lirik-jarum/actions/workflows/ci.yml)
+
 **Live:** https://naenalie.github.io/lirik-jarum/ (interface in Bahasa Indonesia)
 
 A phone camera watches the needle of an ordinary manual (aneroid) blood pressure gauge while the cuff is let down. Every heartbeat makes the needle wiggle by 1 to 4 mmHg. Lirik Jarum reads the needle from the video, pulls those wiggles out of the falling cuff pressure, builds the oscillometric envelope, and a small neural network estimates systolic and diastolic pressure from it: what a digital monitor does with its pressure sensor, done here with the camera and the dial the nurse already has.
@@ -75,10 +77,45 @@ These numbers say the method is consistent with its own physiological model. The
 - 30 fps cameras are enough for the beat wiggle; strong motion blur or a glare spot on the needle lowers confidence.
 - Irregular rhythms (atrial fibrillation) are not modelled.
 
+## Architecture
+
+```mermaid
+flowchart LR
+  A[Camera / video / simulator] --> B[Frame grab<br/>canvas ImageData]
+  B --> C[Needle reader<br/>radial ray scan from pivot,<br/>robust peak + tracking]
+  C --> D[Pressure trace<br/>mmHg vs time]
+  D --> E[Trend + wiggle split<br/>local linear fit]
+  E --> F[Beat detection<br/>autocorrelation period]
+  F --> G[Oscillometric envelope<br/>kernel smoothing on 1 mmHg grid]
+  G --> H[Features<br/>25 envelope samples + MAP, HR, rate]
+  H --> I[MLP 28-24-12-2<br/>systolic, diastolic]
+  G --> J[Fixed-ratio baseline]
+  I --> K[Results, deflation-rate check,<br/>stethoscope comparison]
+  J --> K
+  S[Patient simulator<br/>arterial compliance, valve, needle dynamics] -.training data.-> I
+```
+
+| Module | What it does |
+| --- | --- |
+| `src/vision.js` | 3-tap calibration, needle angle from pixels, confidence |
+| `src/osc.js` | trend/wiggle split, beat detection, envelope, fixed-ratio baseline, features; refuses traces with no pulse |
+| `src/nn.js` | small MLP with Adam, JSON export, in-browser retraining |
+| `src/sim.js` | simulated patients with varying artery stiffness, deflation rate and tremor |
+| `src/gauge.js` | software-rendered dial, so the same pixels are tested in Node and in the browser |
+| `test/` | unit and regression tests, training script, end-to-end pixel evaluation |
+
+## Engineering
+
+- No dependencies and no build step. The browser loads the ES modules directly; Node runs the same files for tests and training.
+- `npm test` runs 7 tests: calibration, needle reading on noisy shaken frames, heart-rate and MAP detection, refusal on traces with no pulse, network training and serialisation, and a regression check that the shipped model still beats the fixed-ratio baseline.
+- GitHub Actions runs the tests and a 5-patient end-to-end pixel evaluation on every push.
+- The tests caught one real bug during development: a cuff trace with no pulse used to produce a confident but meaningless result. The analysis now refuses it.
+
 ## Run locally
 
 ```
 python3 -m http.server   # then open http://localhost:8000
+npm test                        # unit and regression tests
 node test/train.mjs 5000 200   # retrain the bundled model
 node test/eval-video.mjs 20     # end-to-end check from rendered pixels
 ```
