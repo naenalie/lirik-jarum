@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lirik Jarum: kamera membaca jarum tensimeter manual</title>
+<meta name="description" content="Kamera ponsel membaca getaran jarum tensimeter manual, lalu jaringan saraf kecil memperkirakan sistolik dan diastolik. Berjalan penuh di peramban.">
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+<header class="top">
+  <h1>Lirik Jarum</h1>
+  <p class="lead">Kamera ponsel melirik jarum tensimeter manual saat manset dikempiskan. Jarum itu ikut bergetar kecil setiap denyut. AI membaca getaran itu, lalu memperkirakan sistolik dan diastolik, seperti tensimeter digital, tanpa alat tambahan.</p>
+  <p class="warn">Alat belajar untuk perawat, bidan, kader posyandu, dan mahasiswa kesehatan. Bukan alat medis bersertifikat, jangan dipakai untuk keputusan pengobatan. Video tidak keluar dari perangkatmu.</p>
+</header>
+
+<main>
+  <section class="stage">
+    <div class="sources" role="group" aria-label="Sumber gambar">
+      <button id="btnDemo" class="primary">Coba pasien simulasi</button>
+      <button id="btnCam">Pakai kamera</button>
+      <label class="filebtn">Unggah video<input id="fileIn" type="file" accept="video/*" hidden></label>
+    </div>
+
+    <div class="screen">
+      <canvas id="view" width="360" height="360" aria-label="Gambar tensimeter dan hasil bacaan jarum"></canvas>
+      <video id="vid" playsinline muted hidden></video>
+      <p id="hint" class="hint">Pilih sumber gambar di atas.</p>
+    </div>
+
+    <div class="controls" id="demoControls" hidden>
+      <label>Kecepatan putar
+        <select id="speed"><option value="1">1×</option><option value="3" selected>3×</option><option value="6">6×</option></select>
+      </label>
+      <label>Laju kempis
+        <select id="rateSel"><option value="acak" selected>acak</option><option value="2.5">pelan, 2,5 mmHg/detik</option><option value="5">cepat, 5 mmHg/detik</option></select>
+      </label>
+      <button id="btnNewPatient">Pasien baru</button>
+    </div>
+    <div class="controls" id="recControls" hidden>
+      <button id="btnRec" class="primary" disabled>Mulai rekam</button>
+      <button id="btnStop" disabled>Selesai</button>
+      <button id="btnRecal">Ulang kalibrasi</button>
+    </div>
+  </section>
+
+  <section class="live" aria-live="polite">
+    <div class="readout">
+      <span class="label">Jarum sekarang</span>
+      <span id="now" class="big">-</span><span class="unit">mmHg</span>
+    </div>
+    <div class="confrow"><span class="label">Keyakinan pembaca jarum</span><span class="bar"><i id="confBar"></i></span><span id="confTxt" class="mono">-</span></div>
+    <canvas id="strip" width="640" height="220" aria-label="Grafik tekanan manset dan getaran jarum"></canvas>
+    <p class="caption">Garis tipis: tekanan manset. Garis merah: getaran jarum yang sudah dipisahkan dan diperbesar 10 kali.</p>
+  </section>
+
+  <section class="results" id="results" hidden>
+    <h2>Hasil</h2>
+    <table class="nums">
+      <thead><tr><th></th><th>Sistolik</th><th>Diastolik</th><th>MAP</th><th>Nadi</th></tr></thead>
+      <tbody>
+        <tr class="ai"><th>Jaringan saraf</th><td id="nnS">-</td><td id="nnD">-</td><td id="rMap">-</td><td id="rHr">-</td></tr>
+        <tr><th>Rasio tetap</th><td id="raS">-</td><td id="raD">-</td><td></td><td></td></tr>
+        <tr id="truthRow" hidden><th>Pasien simulasi (nilai benar)</th><td id="trS">-</td><td id="trD">-</td><td id="trM">-</td><td id="trH">-</td></tr>
+      </tbody>
+    </table>
+    <p id="rateMsg" class="note"></p>
+    <canvas id="envelope" width="640" height="240" aria-label="Amplop getaran terhadap tekanan manset"></canvas>
+    <p class="caption">Setiap titik adalah satu denyut: tinggi getaran jarum pada tekanan manset itu. Puncaknya adalah MAP. Garis tegak menandai perkiraan jaringan saraf.</p>
+
+    <form id="cmp" class="cmp">
+      <p class="label">Bandingkan dengan yang kamu dengar lewat stetoskop</p>
+      <label>Sistolik <input id="earS" inputmode="numeric" size="4"></label>
+      <label>Diastolik <input id="earD" inputmode="numeric" size="4"></label>
+      <button type="submit">Bandingkan</button>
+      <p id="cmpOut" class="note"></p>
+    </form>
+  </section>
+
+  <section class="how">
+    <h2>Cara kerjanya</h2>
+    <ol>
+      <li><b>Membaca jarum.</b> Dari titik tengah dial, program menyapu ratusan garis lurus. Jarum gelap di sepanjang garis, sedangkan angka dan strip skala hanya gelap di sebagian. Garis yang paling gelap secara konsisten adalah jarum, posisinya dihaluskan sampai sepersekian derajat.</li>
+      <li><b>Memisahkan getaran.</b> Turunnya tekanan manset diikuti garis lurus lokal. Sisanya adalah getaran kecil tiap denyut, sekitar 1 sampai 4 mmHg. Tinggi getaran di setiap tekanan membentuk amplop. Puncak amplop adalah tekanan arteri rata-rata (MAP).</li>
+      <li><b>Jaringan saraf.</b> Tensimeter digital biasa memakai rasio tetap pada amplop. Bentuk amplop berubah kalau arteri kaku, sehingga rasio tetap bisa meleset. Jaringan saraf kecil (28 masukan, 24 dan 12 neuron) belajar bentuk amplop dari ribuan pasien simulasi dengan kekakuan arteri berbeda.</li>
+    </ol>
+    <div class="evalbox">
+      <p class="label">Uji pada <span id="evN">-</span> pasien simulasi yang tidak dipakai saat latihan (selisih rata-rata absolut)</p>
+      <table class="nums small">
+        <thead><tr><th></th><th>Sistolik</th><th>Diastolik</th><th>Dalam ±5 mmHg (sistolik)</th></tr></thead>
+        <tbody>
+          <tr class="ai"><th>Jaringan saraf</th><td id="evNs">-</td><td id="evNd">-</td><td id="evNw">-</td></tr>
+          <tr><th>Rasio tetap terbaik</th><td id="evRs">-</td><td id="evRd">-</td><td id="evRw">-</td></tr>
+        </tbody>
+      </table>
+      <p class="note">Angka ini dari simulasi, belum dari pasien sungguhan.</p>
+      <div class="retrain">
+        <button id="btnTrain">Latih ulang di peramban ini</button>
+        <span id="trainMsg" class="note"></span>
+      </div>
+      <canvas id="loss" width="640" height="140" hidden aria-label="Grafik galat latihan"></canvas>
+    </div>
+    <h3>Tips merekam</h3>
+    <ul>
+      <li>Letakkan ponsel di penyangga, lurus menghadap dial. Tangan yang memegang ponsel ikut bergetar.</li>
+      <li>Kalibrasi sekali: ketuk titik tengah jarum, angka 0, lalu angka 300.</li>
+      <li>Pompa sampai sekitar 30 mmHg di atas perkiraan sistolik, lalu kempiskan pelan, 2 sampai 3 mmHg per detik.</li>
+    </ul>
+  </section>
+</main>
+
+<footer>
+  <a class="mark" href="https://github.com/naenalie" aria-label="naenalie di GitHub">
+    <svg viewBox="0 0 64 64" width="26" height="26" aria-hidden="true">
+  <g stroke="#2b2b33" stroke-width="2.5" stroke-linejoin="round">
+    <circle class="k-ear" cx="13" cy="22" r="11" fill="#a9adb8"/>
+    <circle class="k-ear" cx="51" cy="22" r="11" fill="#a9adb8"/>
+    <circle class="k-ear-in" cx="14" cy="23" r="5.5" fill="#f4b3bf" stroke="none"/>
+    <circle class="k-ear-in" cx="50" cy="23" r="5.5" fill="#f4b3bf" stroke="none"/>
+    <ellipse class="k-head" cx="32" cy="36" rx="20" ry="18" fill="#c4c7d0"/>
+  </g>
+  <ellipse class="k-nose" cx="32" cy="38" rx="6" ry="7.5" fill="#2b2b33"/>
+  <ellipse cx="30" cy="35" rx="1.6" ry="2.2" fill="#ffffff" opacity=".7"/>
+  <circle class="k-eye" cx="22.5" cy="33" r="2.4" fill="#2b2b33"/>
+  <circle class="k-eye" cx="41.5" cy="33" r="2.4" fill="#2b2b33"/>
+  <ellipse class="k-cheek" cx="19" cy="41" rx="3.4" ry="2.2" fill="#f28a9e" opacity=".75"/>
+  <ellipse class="k-cheek" cx="45" cy="41" rx="3.4" ry="2.2" fill="#f28a9e" opacity=".75"/>
+  <path d="M29 47.5q3 2.4 6 0" fill="none" stroke="#2b2b33" stroke-width="2" stroke-linecap="round"/>
+    </svg>
+    <span>naenalie</span>
+  </a>
+</footer>
+<script type="module" src="src/app.js?v=1"></script>
+</body>
+</html>
